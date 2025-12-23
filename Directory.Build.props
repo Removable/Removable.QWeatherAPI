@@ -1,0 +1,46 @@
+<Project>
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <AnalysisLevel>latest-all</AnalysisLevel>
+  </PropertyGroup>
+
+  <!-- Package metadata -->
+  <PropertyGroup>
+    <Authors>Removable</Authors>
+    <Company>Removable</Company>
+    <Copyright>Copyright (c) 2025 Removable</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/Removable/QWeather.NET</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/Removable/QWeather.NET</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>qweather;weather;forecast;api;sdk;weather-api;china;dotnet</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <!-- Deterministic builds -->
+  <PropertyGroup>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+    <Deterministic>true</Deterministic>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <!-- XML documentation -->
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <!-- Code Analysis Suppressions -->
+  <PropertyGroup>
+    <!-- Suppress overly strict code analysis rules -->
+    <NoWarn>$(NoWarn);CA1032;CA2225;CA1305;CA1308;CA2000;CA1863;CA2234;CA1859;CA5399;CA1848;CA1051;CA1055;CA1024</NoWarn>
+  </PropertyGroup>
+
+</Project>
