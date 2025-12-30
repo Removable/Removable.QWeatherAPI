@@ -14,7 +14,10 @@ public class QWeatherOptionsTests
         var options = new QWeatherOptions();
 
         // Assert
-        options.ApiKey.Should().BeEmpty();
+        options.CredentialId.Should().BeEmpty();
+        options.ProjectId.Should().BeEmpty();
+        options.PrivateKey.Should().BeNull();
+        options.PrivateKeyPath.Should().BeNull();
         options.ApiHost.Should().Be("devapi.qweather.com");
         options.GeoApiHost.Should().Be("geoapi.qweather.com");
         options.UseHttps.Should().BeTrue();
@@ -22,17 +25,14 @@ public class QWeatherOptionsTests
         options.DefaultUnit.Should().Be(UnitEnum.Metric);
         options.Timeout.Should().Be(TimeSpan.FromSeconds(30));
         options.EnableGzip.Should().BeTrue();
+        options.JwtExpiration.Should().Be(TimeSpan.FromMinutes(15));
     }
 
     [Fact]
     public void GetApiBaseUrl_WithHttps_ShouldReturnHttpsUrl()
     {
         // Arrange
-        var options = new QWeatherOptions
-        {
-            ApiHost = "api.qweather.com",
-            UseHttps = true
-        };
+        var options = new QWeatherOptions { ApiHost = "api.qweather.com", UseHttps = true };
 
         // Act
         var url = options.GetApiBaseUrl();
@@ -45,11 +45,7 @@ public class QWeatherOptionsTests
     public void GetApiBaseUrl_WithoutHttps_ShouldReturnHttpUrl()
     {
         // Arrange
-        var options = new QWeatherOptions
-        {
-            ApiHost = "api.qweather.com",
-            UseHttps = false
-        };
+        var options = new QWeatherOptions { ApiHost = "api.qweather.com", UseHttps = false };
 
         // Act
         var url = options.GetApiBaseUrl();
@@ -62,11 +58,7 @@ public class QWeatherOptionsTests
     public void GetGeoApiBaseUrl_ShouldReturnCorrectUrl()
     {
         // Arrange
-        var options = new QWeatherOptions
-        {
-            GeoApiHost = "geoapi.qweather.com",
-            UseHttps = true
-        };
+        var options = new QWeatherOptions { GeoApiHost = "geoapi.qweather.com", UseHttps = true };
 
         // Act
         var url = options.GetGeoApiBaseUrl();

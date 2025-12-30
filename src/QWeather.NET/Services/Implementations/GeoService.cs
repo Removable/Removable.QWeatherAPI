@@ -9,7 +9,7 @@ using QWeather.NET.Services.Abstractions;
 namespace QWeather.NET.Services.Implementations;
 
 /// <summary>
-/// 地理位置服务实现
+///     地理位置服务实现
 /// </summary>
 public sealed class GeoService : BaseService, IGeoService
 {
@@ -17,7 +17,7 @@ public sealed class GeoService : BaseService, IGeoService
     private const string TopCityEndpoint = "/v2/city/top";
 
     /// <summary>
-    /// 创建GeoService实例
+    ///     创建GeoService实例
     /// </summary>
     public GeoService(
         IQWeatherHttpClient httpClient,
@@ -52,19 +52,13 @@ public sealed class GeoService : BaseService, IGeoService
 
         // 应用默认语言
         parameters["lang"] = options?.Language?.ToApiValue()
-            ?? Options.DefaultLanguage.ToApiValue();
+                             ?? Options.DefaultLanguage.ToApiValue();
 
         if (options is not null)
         {
-            if (options.Number.HasValue)
-            {
-                parameters["number"] = options.Number.Value.ToString();
-            }
+            if (options.Number.HasValue) parameters["number"] = options.Number.Value.ToString();
 
-            if (!string.IsNullOrEmpty(options.Range))
-            {
-                parameters["range"] = options.Range;
-            }
+            if (!string.IsNullOrEmpty(options.Range)) parameters["range"] = options.Range;
         }
 
         Logger?.LogDebug("Fetching top cities");

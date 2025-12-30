@@ -1,0 +1,12 @@
+<Solution>
+    <Folder Name="/src/">
+        <Project Path="src/QWeather.NET.Extensions/QWeather.NET.Extensions.csproj"/>
+        <Project Path="src/QWeather.NET/QWeather.NET.csproj"/>
+    </Folder>
+    <Folder Name="/tests/">
+        <Project Path="tests/QWeather.NET.Tests/QWeather.NET.Tests.csproj"/>
+    </Folder>
+    <Folder Name="/samples/">
+        <Project Path="samples/QWeather.NET.Playground/QWeather.NET.Playground.csproj"/>
+    </Folder>
+</Solution>

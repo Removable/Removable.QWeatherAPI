@@ -7,27 +7,37 @@
     <!-- Disable naming convention rules for test methods -->
     <NoWarn>$(NoWarn);CA1707</NoWarn>
     <TargetFramework>net10.0</TargetFramework>
+    <UserSecretsId>cf7f450f-2fa9-4130-92e2-cb6aaf669ce2</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\QWeather.NET\QWeather.NET.csproj" />
-    <ProjectReference Include="..\..\src\QWeather.NET.Extensions\QWeather.NET.Extensions.csproj" />
+    <ProjectReference Include="..\..\src\QWeather.NET\QWeather.NET.csproj"/>
+    <ProjectReference Include="..\..\src\QWeather.NET.Extensions\QWeather.NET.Extensions.csproj"/>
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" />
-    <PackageReference Include="xunit" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk"/>
+    <PackageReference Include="xunit"/>
     <PackageReference Include="xunit.runner.visualstudio">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="FluentAssertions" />
-    <PackageReference Include="Moq" />
+    <PackageReference Include="FluentAssertions"/>
+    <PackageReference Include="Moq"/>
     <PackageReference Include="coverlet.collector">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="RichardSzalay.MockHttp" />
+    <PackageReference Include="RichardSzalay.MockHttp"/>
+    <PackageReference Include="Microsoft.Extensions.Configuration"/>
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json"/>
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder"/>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>

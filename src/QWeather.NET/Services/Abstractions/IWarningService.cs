@@ -4,12 +4,12 @@ using QWeather.NET.Models.Warning;
 namespace QWeather.NET.Services.Abstractions;
 
 /// <summary>
-/// 预警服务接口
+///     预警服务接口
 /// </summary>
 public interface IWarningService
 {
     /// <summary>
-    /// 获取实时天气预警
+    ///     获取实时天气预警
     /// </summary>
     /// <param name="location">位置</param>
     /// <param name="options">查询选项</param>

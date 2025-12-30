@@ -9,14 +9,14 @@ using QWeather.NET.Services.Abstractions;
 namespace QWeather.NET.Services.Implementations;
 
 /// <summary>
-/// 预警服务实现
+///     预警服务实现
 /// </summary>
 public sealed class WarningService : BaseService, IWarningService
 {
     private const string WarningEndpoint = "/v7/warning/now";
 
     /// <summary>
-    /// 创建WarningService实例
+    ///     创建WarningService实例
     /// </summary>
     public WarningService(
         IQWeatherHttpClient httpClient,

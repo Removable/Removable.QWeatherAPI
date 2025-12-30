@@ -1,37 +1,30 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace QWeather.NET.Core.Serialization;
 
 /// <summary>
-/// JSON序列化选项提供器
+///     JSON序列化选项提供器
 /// </summary>
 public static class JsonSerializerOptionsProvider
 {
     private static JsonSerializerOptions? _default;
 
     /// <summary>
-    /// 获取默认的JSON序列化选项
+    ///     获取默认的JSON序列化选项（使用 Source Generator 优化）
     /// </summary>
     public static JsonSerializerOptions Default => _default ??= CreateDefault();
 
     /// <summary>
-    /// 创建默认的JSON序列化选项
+    ///     创建默认的JSON序列化选项
     /// </summary>
     private static JsonSerializerOptions CreateDefault()
     {
-        var options = new JsonSerializerOptions
-        {
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-            PropertyNameCaseInsensitive = true,
-            NumberHandling = JsonNumberHandling.AllowReadingFromString,
-            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-            WriteIndented = false,
-            ReadCommentHandling = JsonCommentHandling.Skip,
-            AllowTrailingCommas = true
-        };
+        // 基于 Source Generator 创建选项，并添加自定义转换器
+        var options = new JsonSerializerOptions(QWeatherJsonContext.Default.Options);
 
-        // 添加自定义转换器
+        // 添加自定义转换器以处理特殊格式
         options.Converters.Add(new DateTimeConverter());
         options.Converters.Add(new DateOnlyConverter());
         options.Converters.Add(new TimeOnlyConverter());
@@ -42,7 +35,7 @@ public static class JsonSerializerOptionsProvider
 }
 
 /// <summary>
-/// DateTime转换器 - 支持ISO 8601格式
+///     DateTime转换器 - 支持ISO 8601格式
 /// </summary>
 public sealed class DateTimeConverter : JsonConverter<DateTime>
 {
@@ -59,36 +52,24 @@ public sealed class DateTimeConverter : JsonConverter<DateTime>
     public override DateTime Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
         var value = reader.GetString();
-        if (string.IsNullOrEmpty(value))
-        {
-            return default;
-        }
+        if (string.IsNullOrEmpty(value)) return default;
 
         foreach (var format in Formats)
-        {
             if (DateTime.TryParseExact(value, format, null,
-                System.Globalization.DateTimeStyles.None, out var result))
-            {
+                    DateTimeStyles.None, out var result))
                 return result;
-            }
-        }
 
-        if (DateTime.TryParse(value, out var parsed))
-        {
-            return parsed;
-        }
+        if (DateTime.TryParse(value, out var parsed)) return parsed;
 
         return default;
     }
 
-    public override void Write(Utf8JsonWriter writer, DateTime value, JsonSerializerOptions options)
-    {
+    public override void Write(Utf8JsonWriter writer, DateTime value, JsonSerializerOptions options) =>
         writer.WriteStringValue(value.ToString("yyyy-MM-ddTHH:mm:sszzz"));
-    }
 }
 
 /// <summary>
-/// DateOnly转换器
+///     DateOnly转换器
 /// </summary>
 public sealed class DateOnlyConverter : JsonConverter<DateOnly>
 {
@@ -97,32 +78,21 @@ public sealed class DateOnlyConverter : JsonConverter<DateOnly>
     public override DateOnly Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
         var value = reader.GetString();
-        if (string.IsNullOrEmpty(value))
-        {
-            return default;
-        }
+        if (string.IsNullOrEmpty(value)) return default;
 
-        if (DateOnly.TryParseExact(value, Format, out var result))
-        {
-            return result;
-        }
+        if (DateOnly.TryParseExact(value, Format, out var result)) return result;
 
-        if (DateOnly.TryParse(value, out var parsed))
-        {
-            return parsed;
-        }
+        if (DateOnly.TryParse(value, out var parsed)) return parsed;
 
         return default;
     }
 
-    public override void Write(Utf8JsonWriter writer, DateOnly value, JsonSerializerOptions options)
-    {
+    public override void Write(Utf8JsonWriter writer, DateOnly value, JsonSerializerOptions options) =>
         writer.WriteStringValue(value.ToString(Format));
-    }
 }
 
 /// <summary>
-/// TimeOnly转换器
+///     TimeOnly转换器
 /// </summary>
 public sealed class TimeOnlyConverter : JsonConverter<TimeOnly>
 {
@@ -131,35 +101,23 @@ public sealed class TimeOnlyConverter : JsonConverter<TimeOnly>
     public override TimeOnly Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
         var value = reader.GetString();
-        if (string.IsNullOrEmpty(value))
-        {
-            return default;
-        }
+        if (string.IsNullOrEmpty(value)) return default;
 
         foreach (var format in Formats)
-        {
             if (TimeOnly.TryParseExact(value, format, out var result))
-            {
                 return result;
-            }
-        }
 
-        if (TimeOnly.TryParse(value, out var parsed))
-        {
-            return parsed;
-        }
+        if (TimeOnly.TryParse(value, out var parsed)) return parsed;
 
         return default;
     }
 
-    public override void Write(Utf8JsonWriter writer, TimeOnly value, JsonSerializerOptions options)
-    {
+    public override void Write(Utf8JsonWriter writer, TimeOnly value, JsonSerializerOptions options) =>
         writer.WriteStringValue(value.ToString("HH:mm"));
-    }
 }
 
 /// <summary>
-/// 布尔值字符串转换器 - 支持 "0"/"1" 格式
+///     布尔值字符串转换器 - 支持 "0"/"1" 格式
 /// </summary>
 public sealed class BooleanStringConverter : JsonConverter<bool>
 {
@@ -175,8 +133,6 @@ public sealed class BooleanStringConverter : JsonConverter<bool>
         };
     }
 
-    public override void Write(Utf8JsonWriter writer, bool value, JsonSerializerOptions options)
-    {
+    public override void Write(Utf8JsonWriter writer, bool value, JsonSerializerOptions options) =>
         writer.WriteBooleanValue(value);
-    }
 }

@@ -131,31 +131,31 @@ public class WeatherService
 
 主入口类，提供以下服务：
 
-| 属性 | 类型 | 说明 |
-|------|------|------|
-| `Geo` | `IGeoService` | 地理位置服务 |
-| `Weather` | `IWeatherService` | 天气服务 |
-| `Warning` | `IWarningService` | 预警服务 |
+| 属性        | 类型                | 说明     |
+|-----------|-------------------|--------|
+| `Geo`     | `IGeoService`     | 地理位置服务 |
+| `Weather` | `IWeatherService` | 天气服务   |
+| `Warning` | `IWarningService` | 预警服务   |
 
 ### IGeoService
 
-| 方法 | 说明 |
-|------|------|
-| `CityLookupAsync` | 城市搜索 |
+| 方法                  | 说明     |
+|---------------------|--------|
+| `CityLookupAsync`   | 城市搜索   |
 | `GetTopCitiesAsync` | 获取热门城市 |
 
 ### IWeatherService
 
-| 方法 | 说明 |
-|------|------|
-| `GetNowAsync` | 获取实时天气 |
-| `GetDailyAsync` | 获取每日天气预报（3/7/10/15/30天） |
-| `GetHourlyAsync` | 获取逐小时天气预报（24/72/168小时） |
+| 方法               | 说明                      |
+|------------------|-------------------------|
+| `GetNowAsync`    | 获取实时天气                  |
+| `GetDailyAsync`  | 获取每日天气预报（3/7/10/15/30天） |
+| `GetHourlyAsync` | 获取逐小时天气预报（24/72/168小时）  |
 
 ### IWarningService
 
-| 方法 | 说明 |
-|------|------|
+| 方法                | 说明       |
+|-------------------|----------|
 | `GetWarningAsync` | 获取实时天气预警 |
 
 ## 错误处理

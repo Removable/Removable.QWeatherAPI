@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using QWeather.NET.Core.Http;
@@ -9,7 +10,7 @@ using QWeather.NET.Services.Abstractions;
 namespace QWeather.NET.Services.Implementations;
 
 /// <summary>
-/// 天气服务实现
+///     天气服务实现
 /// </summary>
 public sealed class WeatherService : BaseService, IWeatherService
 {
@@ -18,17 +19,27 @@ public sealed class WeatherService : BaseService, IWeatherService
     private const string WeatherHourlyEndpointTemplate = "/v7/weather/{0}h";
 
     /// <summary>
-    /// 支持的每日预报天数
+    ///     支持的每日预报天数 (使用 FrozenSet 提供 O(1) 查找性能)
     /// </summary>
-    private static readonly int[] ValidDays = [3, 7, 10, 15, 30];
+    private static readonly FrozenSet<int> ValidDays = FrozenSet.ToFrozenSet([3, 7, 10, 15, 30]);
 
     /// <summary>
-    /// 支持的逐小时预报小时数
+    ///     支持的逐小时预报小时数 (使用 FrozenSet 提供 O(1) 查找性能)
     /// </summary>
-    private static readonly int[] ValidHours = [24, 72, 168];
+    private static readonly FrozenSet<int> ValidHours = FrozenSet.ToFrozenSet([24, 72, 168]);
 
     /// <summary>
-    /// 创建WeatherService实例
+    ///     缓存的天数验证错误消息
+    /// </summary>
+    private static readonly string ValidDaysErrorMessage = $"天数必须是以下值之一: {string.Join(", ", ValidDays)}";
+
+    /// <summary>
+    ///     缓存的小时数验证错误消息
+    /// </summary>
+    private static readonly string ValidHoursErrorMessage = $"小时数必须是以下值之一: {string.Join(", ", ValidHours)}";
+
+    /// <summary>
+    ///     创建WeatherService实例
     /// </summary>
     public WeatherService(
         IQWeatherHttpClient httpClient,
@@ -93,30 +104,26 @@ public sealed class WeatherService : BaseService, IWeatherService
     }
 
     /// <summary>
-    /// 验证天数参数
+    ///     验证天数参数
     /// </summary>
     private static void ValidateDays(int days)
     {
         if (!ValidDays.Contains(days))
-        {
             throw new ArgumentOutOfRangeException(
                 nameof(days),
                 days,
-                $"天数必须是以下值之一: {string.Join(", ", ValidDays)}");
-        }
+                ValidDaysErrorMessage);
     }
 
     /// <summary>
-    /// 验证小时数参数
+    ///     验证小时数参数
     /// </summary>
     private static void ValidateHours(int hours)
     {
         if (!ValidHours.Contains(hours))
-        {
             throw new ArgumentOutOfRangeException(
                 nameof(hours),
                 hours,
-                $"小时数必须是以下值之一: {string.Join(", ", ValidHours)}");
-        }
+                ValidHoursErrorMessage);
     }
 }

@@ -418,3 +418,17 @@ FodyWeavers.xsd
 *.msp
 
 .idea/
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Serena MCP tool
+.serena/
+
+# Project index files
+PROJECT_INDEX.json
+PROJECT_INDEX.md
+
+# Development config files with secrets
+**/appsettings.Development.json

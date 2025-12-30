@@ -1,12 +1,12 @@
 namespace QWeather.NET.Core.Options;
 
 /// <summary>
-/// 语言枚举扩展方法
+///     语言枚举扩展方法
 /// </summary>
 public static class LanguageExtensions
 {
     /// <summary>
-    /// 将语言枚举转换为API参数值
+    ///     将语言枚举转换为API参数值
     /// </summary>
     public static string ToApiValue(this Language language) => language switch
     {
@@ -43,7 +43,7 @@ public static class LanguageExtensions
     };
 
     /// <summary>
-    /// 从API参数值解析语言枚举
+    ///     从API参数值解析语言枚举
     /// </summary>
     public static Language FromApiValue(string value) => value?.ToLowerInvariant() switch
     {
@@ -81,12 +81,12 @@ public static class LanguageExtensions
 }
 
 /// <summary>
-/// 单位枚举扩展方法
+///     单位枚举扩展方法
 /// </summary>
 public static class UnitExtensions
 {
     /// <summary>
-    /// 将单位枚举转换为API参数值
+    ///     将单位枚举转换为API参数值
     /// </summary>
     public static string ToApiValue(this Unit unit) => unit switch
     {
@@ -96,7 +96,7 @@ public static class UnitExtensions
     };
 
     /// <summary>
-    /// 从API参数值解析单位枚举
+    ///     从API参数值解析单位枚举
     /// </summary>
     public static Unit FromApiValue(string value) => value?.ToLowerInvariant() switch
     {

@@ -1,12 +1,12 @@
 namespace QWeather.NET.Core.Exceptions;
 
 /// <summary>
-/// API状态码帮助类
+///     API状态码帮助类
 /// </summary>
 public static class StatusCodeHelper
 {
     /// <summary>
-    /// 获取状态码的描述信息
+    ///     获取状态码的描述信息
     /// </summary>
     /// <param name="statusCode">状态码</param>
     /// <returns>描述信息</returns>
@@ -25,7 +25,7 @@ public static class StatusCodeHelper
     };
 
     /// <summary>
-    /// 判断状态码是否表示成功
+    ///     判断状态码是否表示成功
     /// </summary>
     /// <param name="statusCode">状态码</param>
     /// <returns>是否成功</returns>
@@ -33,7 +33,7 @@ public static class StatusCodeHelper
         statusCode is "200" or "204";
 
     /// <summary>
-    /// 判断状态码是否表示认证错误
+    ///     判断状态码是否表示认证错误
     /// </summary>
     /// <param name="statusCode">状态码</param>
     /// <returns>是否认证错误</returns>
@@ -41,7 +41,7 @@ public static class StatusCodeHelper
         statusCode is "401" or "403";
 
     /// <summary>
-    /// 判断状态码是否表示频率限制
+    ///     判断状态码是否表示频率限制
     /// </summary>
     /// <param name="statusCode">状态码</param>
     /// <returns>是否频率限制</returns>
@@ -49,7 +49,7 @@ public static class StatusCodeHelper
         statusCode is "402" or "429";
 
     /// <summary>
-    /// 判断状态码是否可重试
+    ///     判断状态码是否可重试
     /// </summary>
     /// <param name="statusCode">状态码</param>
     /// <returns>是否可重试</returns>
@@ -57,23 +57,17 @@ public static class StatusCodeHelper
         statusCode is "429" or "500";
 
     /// <summary>
-    /// 根据状态码抛出相应的异常
+    ///     根据状态码抛出相应的异常
     /// </summary>
     /// <param name="statusCode">状态码</param>
     /// <exception cref="QWeatherApiException">API异常</exception>
     public static void ThrowIfError(string statusCode)
     {
-        if (IsSuccess(statusCode))
-        {
-            return;
-        }
+        if (IsSuccess(statusCode)) return;
 
         var message = GetDescription(statusCode);
 
-        if (IsAuthenticationError(statusCode))
-        {
-            throw new QWeatherAuthenticationException(message);
-        }
+        if (IsAuthenticationError(statusCode)) throw new QWeatherAuthenticationException(message);
 
         if (IsRateLimitError(statusCode))
         {

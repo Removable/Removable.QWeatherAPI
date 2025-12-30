@@ -3,12 +3,12 @@ using QWeather.NET.Models.Common;
 namespace QWeather.NET.Core.Http;
 
 /// <summary>
-/// 和风天气HTTP客户端接口
+///     和风天气HTTP客户端接口
 /// </summary>
 public interface IQWeatherHttpClient
 {
     /// <summary>
-    /// 发送GET请求
+    ///     发送GET请求
     /// </summary>
     /// <typeparam name="TResponse">响应类型</typeparam>
     /// <param name="endpoint">API端点</param>
@@ -22,7 +22,7 @@ public interface IQWeatherHttpClient
         where TResponse : QWeatherResponse;
 
     /// <summary>
-    /// 发送GET请求到GEO API
+    ///     发送GET请求到GEO API
     /// </summary>
     /// <typeparam name="TResponse">响应类型</typeparam>
     /// <param name="endpoint">API端点</param>

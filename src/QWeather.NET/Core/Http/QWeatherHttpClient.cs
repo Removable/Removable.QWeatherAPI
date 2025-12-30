@@ -1,7 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using QWeather.NET.Core.Authentication;
 using QWeather.NET.Core.Exceptions;
 using QWeather.NET.Core.Options;
 using QWeather.NET.Core.Serialization;
@@ -10,18 +12,19 @@ using QWeather.NET.Models.Common;
 namespace QWeather.NET.Core.Http;
 
 /// <summary>
-/// 和风天气HTTP客户端实现
+///     和风天气HTTP客户端实现
 /// </summary>
 public sealed class QWeatherHttpClient : IQWeatherHttpClient, IDisposable
 {
+    private readonly IAuthenticationHandler _authHandler;
     private readonly HttpClient _httpClient;
-    private readonly QWeatherOptions _options;
     private readonly ILogger<QWeatherHttpClient>? _logger;
+    private readonly QWeatherOptions _options;
     private readonly bool _ownsHttpClient;
     private bool _disposed;
 
     /// <summary>
-    /// 创建QWeatherHttpClient实例（用于DI场景）
+    ///     创建QWeatherHttpClient实例（用于DI场景）
     /// </summary>
     public QWeatherHttpClient(
         HttpClient httpClient,
@@ -37,10 +40,11 @@ public sealed class QWeatherHttpClient : IQWeatherHttpClient, IDisposable
         _ownsHttpClient = false;
 
         ValidateOptions();
+        _authHandler = new JwtBearerAuthHandler(_options);
     }
 
     /// <summary>
-    /// 创建QWeatherHttpClient实例（独立使用）
+    ///     创建QWeatherHttpClient实例（独立使用）
     /// </summary>
     public QWeatherHttpClient(QWeatherOptions options, ILogger<QWeatherHttpClient>? logger = null)
     {
@@ -51,17 +55,22 @@ public sealed class QWeatherHttpClient : IQWeatherHttpClient, IDisposable
         _ownsHttpClient = true;
 
         ValidateOptions();
+        _authHandler = new JwtBearerAuthHandler(_options);
 
         var handler = new HttpClientHandler();
         if (_options.EnableGzip)
-        {
             handler.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
-        }
 
-        _httpClient = new HttpClient(handler)
-        {
-            Timeout = _options.Timeout
-        };
+        _httpClient = new HttpClient(handler) { Timeout = _options.Timeout };
+    }
+
+    public void Dispose()
+    {
+        if (_disposed) return;
+
+        if (_ownsHttpClient) _httpClient.Dispose();
+
+        _disposed = true;
     }
 
     /// <inheritdoc />
@@ -103,7 +112,12 @@ public sealed class QWeatherHttpClient : IQWeatherHttpClient, IDisposable
 
         try
         {
-            using var response = await _httpClient.GetAsync(url, cancellationToken).ConfigureAwait(false);
+            using var request = new HttpRequestMessage(HttpMethod.Get, url);
+
+            // 应用认证信息到请求头
+            _authHandler.ApplyAuthentication(request);
+
+            using var response = await _httpClient.SendAsync(request, cancellationToken).ConfigureAwait(false);
 
             if (!response.IsSuccessStatusCode)
             {
@@ -117,10 +131,7 @@ public sealed class QWeatherHttpClient : IQWeatherHttpClient, IDisposable
                 .ReadFromJsonAsync<TResponse>(JsonSerializerOptionsProvider.Default, cancellationToken)
                 .ConfigureAwait(false);
 
-            if (result is null)
-            {
-                throw new QWeatherApiException("PARSE_ERROR", "无法解析API响应");
-            }
+            if (result is null) throw new QWeatherApiException("PARSE_ERROR", "无法解析API响应");
 
             // 检查API状态码
             StatusCodeHelper.ThrowIfError(result.Code);
@@ -141,52 +152,44 @@ public sealed class QWeatherHttpClient : IQWeatherHttpClient, IDisposable
         }
     }
 
-    private string BuildUrl(string baseUrl, string endpoint, IDictionary<string, string?>? parameters)
+    private static string BuildUrl(string baseUrl, string endpoint, IDictionary<string, string?>? parameters)
     {
-        var queryParams = new Dictionary<string, string?>
-        {
-            ["key"] = _options.ApiKey
-        };
+        // 预估 URL 长度以减少 StringBuilder 重新分配
+        var estimatedLength = baseUrl.Length + endpoint.Length + 256;
+        var sb = new StringBuilder(estimatedLength);
+
+        sb.Append(baseUrl);
+        sb.Append(endpoint);
+
+        // JWT认证通过请求头传递，不需要追加URL参数
+        var isFirstParameter = true;
 
         if (parameters is not null)
-        {
             foreach (var (key, value) in parameters)
-            {
                 if (!string.IsNullOrEmpty(value))
                 {
-                    queryParams[key] = value;
+                    sb.Append(isFirstParameter ? '?' : '&');
+                    isFirstParameter = false;
+                    sb.Append(Uri.EscapeDataString(key));
+                    sb.Append('=');
+                    sb.Append(Uri.EscapeDataString(value));
                 }
-            }
-        }
 
-        var queryString = string.Join("&",
-            queryParams
-                .Where(p => !string.IsNullOrEmpty(p.Value))
-                .Select(p => $"{Uri.EscapeDataString(p.Key)}={Uri.EscapeDataString(p.Value!)}"));
-
-        return $"{baseUrl}{endpoint}?{queryString}";
+        return sb.ToString();
     }
 
     private void ValidateOptions()
     {
-        if (string.IsNullOrWhiteSpace(_options.ApiKey))
-        {
-            throw new QWeatherConfigurationException("API密钥不能为空");
-        }
-    }
-
-    public void Dispose()
-    {
-        if (_disposed)
-        {
-            return;
-        }
-
-        if (_ownsHttpClient)
-        {
-            _httpClient.Dispose();
-        }
-
-        _disposed = true;
+        if (string.IsNullOrWhiteSpace(_options.CredentialId))
+            throw new QWeatherConfigurationException("JWT认证需要提供凭据ID (CredentialId)");
+        if (string.IsNullOrWhiteSpace(_options.ProjectId))
+            throw new QWeatherConfigurationException("JWT认证需要提供项目ID (ProjectId)");
+        if (string.IsNullOrWhiteSpace(_options.PrivateKey) &&
+            string.IsNullOrWhiteSpace(_options.PrivateKeyPath))
+            throw new QWeatherConfigurationException("JWT认证需要提供私钥 (PrivateKey 或 PrivateKeyPath)");
+        if (_options.JwtExpiration > TimeSpan.FromHours(24))
+            throw new QWeatherConfigurationException("JWT有效期不能超过24小时");
+        if (_options.JwtExpiration <= TimeSpan.Zero)
+            throw new QWeatherConfigurationException("JWT有效期必须大于0");
     }
 }
